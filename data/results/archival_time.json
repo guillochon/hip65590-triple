@@ -1,0 +1,14 @@
+{
+ "hjd": 2455281.54279,
+ "bjd_tdb": 2455281.543572102,
+ "oc_min": -10.469684443451115,
+ "predicted_min": -12.576080937584518,
+ "predicted_err": 0.7920362175370727,
+ "light_travel_min": -1.7177850345883172,
+ "quoted_err_min": 0.3168,
+ "tess46_light_travel_min": 16.25327214716888,
+ "tess91_light_travel_min": 16.05125684375118,
+ "tess_zero_min": -8.765821592441661,
+ "tess_zero_spread": 1.092886001341496,
+ "epoch2010_light_travel_measured": -1.703862851009454
+}

@@ -1,0 +1,40 @@
+[project]
+name = "hip65590-triple"
+version = "0.1.0"
+description = "The triple star HIP 65590: data, fits, figures and manuscript"
+requires-python = ">=3.11"
+# The util/ scripts use only the standard library. These are for the figure scripts;
+# add whatever the paper's own analysis needs.
+dependencies = [
+    "astropy>=8.0.3",
+    "corner>=2.3.0",
+    "emcee>=3.1.6",
+    "joblib>=1.6.0",
+    "matplotlib>=3.8",
+    "numba>=0.68.1",
+    "numpy>=1.26",
+    "pandas>=3.1.2",
+    "psutil>=7.2.2",
+    "scipy>=1.17.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["util"]

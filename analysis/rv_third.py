@@ -35,23 +35,32 @@ F, E = map(np.array, zip(*[prep(spec[i]) for i in ids], strict=True))
 v = np.array([meta[i][2] for i in ids]); v = np.where(np.isfinite(v), v, np.nanmean(v))
 shift = lambda f, u: np.interp(x + u/299792.458, x, f)      # noqa: E731  moves a line at velocity u to rest
 grid = np.arange(-60, 60.1, 1.0); edge = slice(60, -60)
-for _ in range(15):
-    R = np.array([shift(f, u) for f, u in zip(F, v, strict=True)]); W = 1/np.median(E, 1)**2; new, err, dep = [], [], []
-    for k in range(len(ids)):
-        w = W.copy(); w[k] = 0; T = (w[:, None]*R).sum(0)/w.sum()
-        c2 = []
-        for u in grid + 0.0:
-            M = shift(T, -u); a = (M[edge]*F[k][edge]).sum()/(M[edge]**2).sum(); c2.append((((F[k] - a*M)/E[k])[edge]**2).sum())
-        c2 = np.array(c2); j = np.clip(c2.argmin(), 3, len(grid) - 4); q = np.polyfit(grid[j-3:j+4], c2[j-3:j+4], 2)
-        new.append(-q[1]/2/q[0]); M = shift(T, -new[-1]); a = (M[edge]*F[k][edge]).sum()/(M[edge]**2).sum(); dep.append(a)
-        # neighbouring grid points are interpolated from ~8.8 km/s pixels, so the chi2 curvature overcounts by that ratio
-        red = max(c2.min()/len(x[edge]), 0.2); err.append(np.sqrt(red/q[0]*(8.8/DV)))
-    new = np.array(new); done = np.max(np.abs(new - v)) < 0.02; v = new
-    if done:
-        break
+
+
+def measure(F, E, v):
+    """Velocity of every epoch against the template of all others, iterated; formal errors; line depth relative to the template."""
+    for _ in range(15):
+        R = np.array([shift(f, u) for f, u in zip(F, v, strict=True)]); W = 1/np.median(E, 1)**2; new, err, dep = [], [], []
+        for k in range(len(ids)):
+            w = W.copy(); w[k] = 0; T = (w[:, None]*R).sum(0)/w.sum()
+            c2 = []
+            for u in grid + 0.0:
+                M = shift(T, -u); a = (M[edge]*F[k][edge]).sum()/(M[edge]**2).sum(); c2.append((((F[k] - a*M)/E[k])[edge]**2).sum())
+            c2 = np.array(c2); j = np.clip(c2.argmin(), 3, len(grid) - 4); q = np.polyfit(grid[j-3:j+4], c2[j-3:j+4], 2)
+            new.append(-q[1]/2/q[0]); M = shift(T, -new[-1]); a = (M[edge]*F[k][edge]).sum()/(M[edge]**2).sum(); dep.append(a)
+            # neighbouring grid points are interpolated from ~8.8 km/s pixels, so the chi2 curvature overcounts by that ratio
+            red = max(c2.min()/len(x[edge]), 0.2); err.append(np.sqrt(red/q[0]*(8.8/DV)))
+        new = np.array(new); done = np.max(np.abs(new - v)) < 0.02; v = new
+        if done:
+            break
+    return v, np.array(err), np.array(dep)
+
+
+v, err, dep = measure(F, E, v); v_rel = v.copy()
 g = np.array([meta[i][2] for i in ids]); v += np.nanmean(g - v)
 out = pd.DataFrame(dict(tid=ids, t=tcb2tdb(G_NOW + np.array([meta[i][0] for i in ids]) + np.array([meta[i][1] for i in ids])/86400e9*0),
                         rv=v, e=err, depth=dep, rv_gaia=g, e_gaia=[meta[i][3] for i in ids])).sort_values("t")
 tag = "" if FILT == 40 else f"_{FILT:.0f}"
-out.to_csv(RES/f"rv_third{tag}.csv", index=False)
-print(out.round(2).to_string(index=False)); print("rms(ours - Gaia) = %.2f km/s" % np.nanstd(out.rv - out.rv_gaia))
+if __name__ == "__main__":
+    out.to_csv(RES/f"rv_third{tag}.csv", index=False)
+    print(out.round(2).to_string(index=False)); print("rms(ours - Gaia) = %.2f km/s" % np.nanstd(out.rv - out.rv_gaia))

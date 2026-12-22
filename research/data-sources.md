@@ -12,9 +12,11 @@ Catalog values quoted in the paper, from `gaiadr4.gaia_source`: parallax 4.444 +
 
 ## Order of the analysis
 
-`eclipse_times.py`, `rv_third.py` (also with arguments 25 and 60), `joint_fit.py` (variants through the environment variables in its docstring), `lc_fit.py`, `derived.py`, `triple_spec_run.py` (data, sim, scan, spectra, mass), `beta_route.py`, `asymmetry.py`, `rv_phase.py`, `archival_time.py`, `make_tables.py`, then the figure scripts.
+`eclipse_times.py`, `rv_third.py` (also with arguments 25 and 60), `joint_fit.py` (variants through the environment variables in its docstring), `barycenter.py`, `rv_errors.py`, `lc_fit.py`, `derived.py`, `lc_sensitivity.py`, `bandpass.py`, `beta_route.py`, `photocenter.py`, `triple_spec_run.py` (data, sim, scan, spectra, null, surface, mass), `abundances.py`, `abundance_checks.py`, `rotation.py`, `asymmetry.py`, `rv_phase.py`, `archival_time.py`, `history.py`, `outer_history.py`, `make_tables.py`, then the figure scripts.
 
 ## Open points
+
+- Until 2026-12-21 `roche_lc.py` tested each surface element for eclipses as a whole. The light curve then changed by up to 0.6 per cent (0.1 per cent rms) with the number of elements, and the fit adapted to that noise (chi2 25 at 30 rows of elements, 100 to 130 at 28 and 29). It gave q = 0.16 and a third light of 0.33 +- 0.01. The outline of the star in front is now traced on its potential and the grid follows the neck. The error is 0.06 per cent rms and falls steadily with the grid. The fits give q = 0.19 and a third light of 0.39 +- 0.03 in both sectors.
 
 - The spectra of the pair were first disentangled as one moving spectrum (removed scripts, git history before 2026-12-22), which gave an outer amplitude of 2.3-2.9 au against 1.18 au. The smooth-spline fit of `triple_spec.py` removes the disagreement, also with a single spectrum for the pair (1.2-1.6 au), so it came from the old fit, not from the missing star.
 - Sorescu-Surdu et al. (2011) was obtained from the journal's archive, https://www.astro.ro/~roaj/21_2/ (the link in SciX is dead). SciX lists the third author as Popescu, Alexandru; the paper itself says Alexandru Dumitrescu, which we use. The printed epoch 2445281.54279 is read as 2455281.54279; see `analysis/archival_time.py`.

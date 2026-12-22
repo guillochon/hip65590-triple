@@ -10,7 +10,7 @@ from scipy.ndimage import label
 
 H, G, O = (json.loads((RES/f"{k}.json").read_text()) for k in ("history", "derived", "outer_history")); J = np.load(RES/"joint.npz"); md = lambda k: float(np.median(J[k]))  # noqa: E731, E741
 MD0, MA0, P0, dM = H["initial mass of the smaller star"][0], H["initial mass of the larger star, 66% lost"][0], H["period at first overflow (d)"][0], H["mass lost from the pair"][0]; MD, MA = G["M2"][0], G["M1"][0]
-a0, a1 = (P0/.1159)**(2/3)*(MD0 + MA0)**(1/3), G["a_in_rsun"][0]; e, A1, A0 = md("d_e"), md("d_a_au"), O["a before, 1.18 (au)"][0]; m3 = md("d_m3"); YR1, YR0 = md("d_P3")/365.25, O["P before, 1.18 (yr)"][0]
+a0, a1 = (P0/.1159)**(2/3)*(MD0 + MA0)**(1/3), G["a_in_rsun"][0]; e, A1, A0 = md("d_e"), md("d_a_au"), O[f"a before, {dM:.2f} (au)"][0]; m3 = md("d_m3"); YR1, YR0 = md("d_P3")/365.25, O[f"P before, {dM:.2f} (yr)"][0]
 CD, CA, C3, GAS = style.PALETTE[2], style.PALETTE[0], style.PALETTE[1], style.PALETTE[4]; print("a of the pair %.2f -> %.2f Rsun; outer %.2f -> %.2f au; angular momentum lost %.2f" % (a0, a1, A0, A1, 1 - 1/H["  J then / J now, evolved scenario"][0]))
 rz = lambda m: 1.6*(m/2)**.75                                                       # noqa: E731   rough zero-age radius (Rsun), sketch only
 

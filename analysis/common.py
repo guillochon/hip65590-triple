@@ -1,7 +1,9 @@
 """Shared constants, paths and data loaders for the HIP 65590 analysis. Times are BJD_TDB in days unless stated."""
+import ctypes
 import io
 import json
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -86,3 +88,13 @@ def tess():
             m = (d["QUALITY"] == 0) & np.isfinite(d["SAP_FLUX"])
             out[sec] = (d["TIME"][m] + 2457000.0, d["SAP_FLUX"][m]/np.median(d["SAP_FLUX"][m]))
     return out
+
+
+def full_speed():
+    """Let this process use every core at its low priority. Windows otherwise keeps low-priority background jobs on the slow efficiency cores."""
+    if sys.platform == "win32":
+        k = ctypes.WinDLL("kernel32"); k.GetCurrentProcess.restype = ctypes.c_void_p; s = (ctypes.c_ulong*3)(1, 1, 0)      # version, execution speed, off
+        k.SetProcessInformation(ctypes.c_void_p(k.GetCurrentProcess()), 4, ctypes.byref(s), ctypes.sizeof(s))
+
+
+full_speed()

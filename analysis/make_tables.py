@@ -31,7 +31,7 @@ for lab, t in (("Adopted fit", ""), ("No timings", "_va"), ("No velocities", "_t
     d = np.load(RES/f"joint{t}.npz"); f = lambda k, n: pm(d["d_" + k], n)      # noqa: B023,E731
     rows.append(f"{lab} & {f('a12sini', 2)} & {f('a3sini', 2)} & " + ("\\nodata & \\nodata & \\nodata" if t == "_tv" else f"{f('beta', 3)} & {f('M12', 2)} & {f('m3', 2)}"))
 B = json.load(open(RES/"beta_route.json")); jb = lambda k, n: (lambda h, u, l: f"${h:.{n}f}^{{+{u:.{n}f}}}_{{-{l:.{n}f}}}$")(*B[k])      # noqa: E731
-rows.insert(3, f"No velocities, TESS third light & {pm(np.load(RES/'joint_ta.npz')['d_a12sini'], 2)} & {jb('a3sini', 2)} & $0.330 \\pm 0.022$ & {jb('M12', 2)} & {jb('m3', 2)}")
+rows.insert(3, f"No velocities, TESS third light & {pm(np.load(RES/'joint_ta.npz')['d_a12sini'], 2)} & {jb('a3sini', 2)} & ${B['l3'][0]:.2f} \\pm {B['l3'][1]:.2f}$ & {jb('M12', 2)} & {jb('m3', 2)}")
 table("tab_tests", "Joint fit with subsets of the data and with other choices in the reduction.", "tab:tests", "lccccc", r"Fit & $a_{12}\sin i_3$ (au) & $a_3 \sin i_3$ (au) & $\beta$ & $M_{12}$ (\Msun) & $m_3$ (\Msun)", rows, "\\par\\smallskip\n{\\footnotesize $^a$ Without astrometry the inclination is unknown, so only the projected axes follow.}\n")
 s = (ROOT/"paper"/"tab_tests.tex").read_text().replace("{table}", "{table*}"); (ROOT/"paper"/"tab_tests.tex").write_text(s, newline="\n")
 C = {k: np.load(RES/f"lc_contact_s{k}_sp1.npz") for k in (91, 46)}; ix = {n: k for k, n in enumerate(C[91]["names"])}

@@ -50,15 +50,23 @@ class Fit:
             m = self.nb[k]; D = np.diff(np.eye(m), 2, axis=0); P.append(self.lam[k]*D.T@D + 1.*np.eye(m))   # unit-variance ridge on the level
         P = sl.block_diag(*P); self.lp = np.linalg.slogdet(P)[1]; return P
 
-    def solve(self, K1, K2, a12, full=False):
+    def design(self, K1, K2, a12):
         B = []
         for j in self.use:
             v = (a12*d.orb[j] - K1*d.inner[j], a12*d.orb[j] + K2*d.inner[j])
             B.append(sp.hstack([BSpline.design_matrix(xv - v[k], self.knots[k], 3)*self.L[k, j] for k in ((0,) if self.one else (0, 1))]))
         B = (self.D@sp.vstack(B)).tocsr(); X = (self.C.T@B).toarray()
-        N = (B.T@B).toarray() - X.T@sl.cho_solve(self.cf, X); Pr = self.prior(); N += Pr; b = B.T@self.y - X.T@self.xc
-        c = sl.cho_factor(N); s = sl.cho_solve(c, b); chi = self.yy - b@s + 2*np.log(np.diag(c[0])).sum() - self.lp
-        return (chi, s, sl.cho_solve(self.cf, self.bc - X@s)) if full else chi
+        N = (B.T@B).toarray() - X.T@sl.cho_solve(self.cf, X); N += self.prior(); return B, X, sl.cho_factor(N)
+
+    def many(self, K1, K2, a12, F):
+        """The objective of solve for many sets of spectra F at once: the matrices depend on the velocities and weights only."""
+        B, X, c = self.design(K1, K2, a12); Y = np.array([(f[self.use]*self.sw).ravel() for f in F]).T; bc = self.C.T@Y; xc = sl.cho_solve(self.cf, bc); b = B.T@Y - X.T@xc
+        return (Y*Y).sum(0) - (bc*xc).sum(0) - (b*sl.cho_solve(c, b)).sum(0) + 2*np.log(np.diag(c[0])).sum() - self.lp
+
+    def solve(self, K1, K2, a12, full=False):
+        B, X, c = self.design(K1, K2, a12); b = B.T@self.y - X.T@self.xc; s = sl.cho_solve(c, b); chi = self.yy - b@s + 2*np.log(np.diag(c[0])).sum() - self.lp
+        if not full: return chi
+        c = sl.cho_solve(self.cf, self.bc - X@s); self.res = (self.y - self.C@c - B@s).reshape(len(self.use), n); return chi, s, c      # res: residuals over the error
 
     def spectra(self, K1, K2, a12):
         _, s, c = self.solve(K1, K2, a12, True); return [BSpline(self.knots[0], s[:self.nb[0]], 3)(xv), BSpline(self.knots[1], s[self.nb[0]:], 3)(xv), c[:n]], c[n:]

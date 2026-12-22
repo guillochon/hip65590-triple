@@ -12,9 +12,11 @@ Catalog values quoted in the paper, from `gaiadr4.gaia_source`: parallax 4.444 +
 
 ## Order of the analysis
 
-`eclipse_times.py`, `rv_third.py` (also with arguments 25 and 60), `joint_fit.py` (variants through the environment variables in its docstring), `barycenter.py`, `rv_errors.py`, `lc_fit.py`, `derived.py`, `lc_sensitivity.py`, `bandpass.py`, `beta_route.py`, `photocenter.py`, `triple_spec_run.py` (data, sim, scan, spectra, null, surface, mass), `abundances.py`, `abundance_checks.py`, `rotation.py`, `asymmetry.py`, `rv_phase.py`, `archival_time.py`, `history.py`, `outer_history.py`, `make_tables.py`, then the figure scripts.
+`eclipse_times.py`, `rv_third.py` (also with arguments 25 and 60), `joint_fit.py` (variants through the environment variables in its docstring), `barycenter.py`, `star3_variability.py`, `dynamical_delay.py`, `rv_errors.py`, `lc_fit.py`, `derived.py`, `lc_sensitivity.py`, `bandpass.py`, `beta_route.py`, `photocenter.py`, `triple_spec_run.py` (data, sim, scan, spectra, null, surface, continuum, mass), `abundances.py`, `abundance_checks.py`, `rotation.py`, `asymmetry.py`, `rv_phase.py`, `archival_time.py`, `history.py`, `outer_history.py`, `make_tables.py`, then the figure scripts.
 
 ## Open points
+
+- Silicon and sulfur abundances (Section 5.5) have no calibration of their own. Gaia RVS spectra of HD 32115 and HD 37594, analyzed in the same way, would provide one.
 
 - Until 2026-12-21 `roche_lc.py` tested each surface element for eclipses as a whole. The light curve then changed by up to 0.6 per cent (0.1 per cent rms) with the number of elements, and the fit adapted to that noise (chi2 25 at 30 rows of elements, 100 to 130 at 28 and 29). It gave q = 0.16 and a third light of 0.33 +- 0.01. The outline of the star in front is now traced on its potential and the grid follows the neck. The error is 0.06 per cent rms and falls steadily with the grid. The fits give q = 0.19 and a third light of 0.39 +- 0.03 in both sectors.
 

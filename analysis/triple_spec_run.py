@@ -109,6 +109,10 @@ if __name__ == "__main__":
         drop = np.median(c, 0) - c.min(0); at = K[c.argmin(0)]; nul = {nm: drop[1 + i*N:1 + (i + 1)*N].tolist() for i, nm in enumerate(("white", "resampled", "resampled, surface"))}
         out = dict(data=[float(drop[0]), float(at[0])], data_no_ca=[float(np.median(c1) - c1.min()), float(K[c1.argmin()])], null=nul, residual_rms=float(r0[good].std()))
         print("data", out["data"], "without the Ca II cores", out["data_no_ca"], "largest null", {k: max(v) for k, v in nul.items()}, "residual rms", out["residual_rms"])
+    elif mode == "continuum":                                                   # a polynomial can move between the third star and the continua: vary the weak priors that fix it
+        V = dict(base={}, ridge_1e2=dict(ridge=1e-2), ridge_1e3=dict(ridge=1e-3), ridge_1e5=dict(ridge=1e-5), ridge_1e6=dict(ridge=1e-6), level_01=dict(level=.1), level_10=dict(level=10.), level_100=dict(level=100.)); R = par(delayed(run)(**v) for v in V.values()); out = dict(zip(V, R, strict=True))
+        for k, v in out.items(): print("%-10s" % k, np.round(v[:3], 3))
+        f = T.Fit(BASE); f.solve(*out["base"][:3], full=True); out["ridge_sigma"] = float(f.rg**-.5); print("prior standard deviation of a pixel of the third star: %.3f" % out["ridge_sigma"])
     elif mode == "surface":
         rng = np.random.default_rng(7); jobs, key = [], []
         for q in (0., POWER, -POWER):

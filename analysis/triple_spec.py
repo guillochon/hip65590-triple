@@ -30,8 +30,8 @@ def shares(scale=1.):
 
 
 class Fit:
-    def __init__(self, use, F=None, W=None, dk=(45., 30.), scale=1., a3=None, npoly=3, ridge=1e-4, one=False, lam=(1e4, 1e4), err2=.533):
-        self.use, self.F, self.W = np.asarray(use), d.F if F is None else F, (d.W if W is None else W)/err2; self.lam = lam
+    def __init__(self, use, F=None, W=None, dk=(45., 30.), scale=1., a3=None, npoly=3, ridge=1e-4, one=False, lam=(1e4, 1e4), err2=.533, level=1.):
+        self.use, self.F, self.W = np.asarray(use), d.F if F is None else F, (d.W if W is None else W)/err2; self.lam, self.level = lam, level
         self.L, self.one = shares(scale), one; self.sw = np.sqrt(self.W[self.use]); a3 = d.a3 if a3 is None else a3
         self.knots = [np.arange(-700 - 3*k, xv[-1] + 700 + 4*k, k) for k in dk]; self.nb = [len(k) - 4 for k in self.knots]
         C, P = [], np.vander(d.u, npoly, increasing=True)
@@ -47,7 +47,7 @@ class Fit:
     def prior(self):
         P = []
         for k in range(1 if self.one else 2):
-            m = self.nb[k]; D = np.diff(np.eye(m), 2, axis=0); P.append(self.lam[k]*D.T@D + 1.*np.eye(m))   # unit-variance ridge on the level
+            m = self.nb[k]; D = np.diff(np.eye(m), 2, axis=0); P.append(self.lam[k]*D.T@D + self.level*np.eye(m))   # ridge on the level, unit variance by default
         P = sl.block_diag(*P); self.lp = np.linalg.slogdet(P)[1]; return P
 
     def design(self, K1, K2, a12):

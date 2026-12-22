@@ -10,7 +10,7 @@ beta is the third star's share of the G light at the pair's mean flux.
 
 env: TAG, NSTEP, USE (letters of t,v,a), FLAG (agis|sm), RVFILE, KIND (all|pri), GAIARV (1: pipeline velocities),
      VIM (0: constant photocentre), ORBPLX (1: free
-     angular scale of the orbit).  Output data/results/joint{TAG}.npz"""
+     angular scale of the orbit), ASYM (1: eclipse times that depend on the asymmetry of the pass), STAR3 (1: all scatter of the G flux given to the third star).  Output data/results/joint{TAG}.npz"""
 import os
 import sys
 import time
@@ -30,11 +30,17 @@ NAMES = ["c0", "c1", "dsec", "P3", "sqe_cos", "sqe_sin", "phi", "a12si", "a3si",
 ORB = E("ORBPLX") == "1"                    # 1: the orbit has its own angular scale (mas/au), an orbital parallax
 if ORB:
     NAMES.append("scale")
+ASYM = E("ASYM") == "1"                    # 1: timing offsets proportional to the light-curve asymmetry of the pass, and a random offset common to both minima of a pass
+if ASYM:
+    NAMES += ["k_pri", "k_sec", "ln_sc"]
 ND = len(NAMES)
 
 t, oc, et, sec, _ = stereo_timings()
 if E("KIND", "all") == "pri":
     k = sec == 0; t, oc, et, sec = t[k], oc[k], et[k], sec[k]
+if ASYM:
+    R_ = np.load(RES/"asymmetry.npz")["R"]; gap = np.abs(t[:, None] - R_[None, :, 0]); ipass = gap.argmin(1); assert gap.min(1).max() < 20
+    asym = (R_[ipass, 1] - R_[:, 1].mean())/R_[:, 1].std(); PAIR = (ipass[:, None] == np.arange(len(R_))).astype(float)      # asymmetry in units of its scatter
 rv = pd.read_csv(RES/E("RVFILE", "rv_third.csv"))
 if E("GAIARV") == "1":
     rv = rv[np.isfinite(rv.rv_gaia)]; rv["rv"], rv["e"] = rv.rv_gaia, rv.e_gaia
@@ -51,6 +57,8 @@ bad = np.abs(r) > 8*1.4826*np.median(np.abs(r))
 y = np.where(bad, F@c, ga.f.values)/c[0]
 if E("VIM") == "0":
     y = np.ones(len(ga))
+if E("STAR3") == "1":                       # give all scatter of the G flux about the phase curve to the third star
+    y = y/(1 + np.where(bad, 0, r)/c[0]/.338)
 ta, wa, ea, psi, pf = (ga[k].values for k in ("t", "w", "e", "psi", "pf"))
 sp, cp, yr = np.sin(psi), np.cos(psi), (ta - ta.mean())/365.25
 A = np.column_stack([sp, cp, sp*yr, cp*yr])                 # position and proper motion, solved linearly
@@ -67,6 +75,7 @@ def model(p, tt=None):
     u = nu + om; T, V, S = slice(0, nt), slice(nt, nt + nv), slice(nt + nv, None)
     z = r*np.sin(u)
     dt = q["c0"] + q["c1"]*(t - T0)/365.25 + q["dsec"]*sec + q["a12si"]/C_AU*z[:, T]
+    if ASYM: dt = dt + np.where(sec == 1, q["k_sec"], q["k_pri"])*asym/1440
     f = 1/np.sqrt(1 - ecc**2)
     vel = q["gamma"] - q["a3si"]*2*np.pi/q["P3"]*f*KMS*(np.cos(u[:, V]) + ecc*np.cos(om))
     si = np.sqrt(1 - q["cosi"]**2); a = (q["a12si"] + q["a3si"])/si; frac = q["a12si"]/(q["a12si"] + q["a3si"])  # m3/M
@@ -80,6 +89,8 @@ def model(p, tt=None):
 def parts(p):
     dt, vel, al, q, ecc, *_ = model(p)
     s2 = (et*np.exp(q["ln_st"]))**2; lt = -0.5*(((oc - dt)**2/s2) + np.log(2*np.pi*s2)).sum(1)
+    if ASYM:                                                                    # covariance s2 + sc^2 within a pass, by the Woodbury identity
+        vc = np.exp(2*q["ln_sc"])/1440**2; h = (1/s2)@PAIR; g = ((oc - dt)/s2)@PAIR; lt = lt + .5*(vc*g**2/(1 + vc*h) - np.log(1 + vc*h)).sum(1)
     s2 = ev**2 + np.exp(2*q["ln_jv"]); lv = -0.5*(((v - vel)**2/s2) + np.log(2*np.pi*s2)).sum(1)
     s2 = ea**2 + np.exp(2*q["ln_ja"]); wt = 1/s2; d = wa - al
     N = np.einsum("nk,ki,kj->nij", wt, A, A); b = np.einsum("nk,ki->ni", wt*d, A)
@@ -93,6 +104,10 @@ HI = np.array([.1, .01, .1, 1400, 1, 1, 1, 4, 6, 30, .99, 9, .95, 7, 3, 2.5, 1])
 
 if ORB:
     LO, HI = np.r_[LO, 2.], np.r_[HI, 9.]
+
+
+if ASYM:
+    LO, HI = np.r_[LO, -10., -10., -5.], np.r_[HI, 10., 10., 2.]
 
 
 def lnp(p):
@@ -113,6 +128,8 @@ def main():
         sc = np.array([.002, .0005, .005, 10, .05, .05, .02, .1, .2, 1, .1, .4, .05, .05, .2, .3, .4])
         if ORB:
             x0, sc = np.r_[x0, 4.8], np.r_[sc, .2]
+        if ASYM:
+            x0, sc = np.r_[x0, 0., 0., -1.], np.r_[sc, .5, .5, .5]
         f = lambda u: (lambda q: 1e12 if not np.isfinite(q) else -q)(lnp(x0 + u*sc)[0])      # noqa: B023,E731
         s = minimize(f, np.zeros(ND), method="Powell", options=dict(maxiter=12, xtol=1e-3, ftol=1e-5))
         if -s.fun > best[0]:

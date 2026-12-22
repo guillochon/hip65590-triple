@@ -25,3 +25,7 @@ The long fits (`joint_fit.py`, `lc_fit.py`, `triple_spec_run.py`) overwrite thei
 Build the paper with `cd paper && latexmk -pdf`.
 
 This is a snapshot of a working repository.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The Gaia, TESS and Kurucz data and the lines of Fossati et al. (2011) come from their own sources and keep the terms of those sources.

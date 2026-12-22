@@ -6,7 +6,7 @@ Manuscript, analysis code, data and fit results for a paper on HIP 65590: an ecl
 |---|---|
 | `paper/` | The manuscript, the compiled PDFs (`preprint.pdf`, `submit.pdf`) and one script per figure |
 | `analysis/` | The fits, the light-curve model and the spectral analysis |
-| `data/` | Gaia DR4 and TESS input data, the line list, and the results of the fits (`data/results/`) |
+| `data/` | STEREO, Gaia DR4 and TESS input data, the line list, and the results of the fits (`data/results/`) |
 | `research/data-sources.md` | Where each file comes from, and the order of the analysis |
 
 ## Running it
@@ -18,7 +18,9 @@ uv run python analysis/outer_history.py
 uv run python paper/figures/make_masses.py
 ```
 
-**Not included:** the STEREO light curve and eclipse timings of this star. They belong to a separate survey data set, which is not public. The scripts that use them (`joint_fit.py`, `derived.py`, `asymmetry.py`, `rv_phase.py`, `make_orbit.py`, `make_astrometry.py`) stop without them. They look for them in `../stereo-data`, or in the folder named by `STEREO_DATA`. The posterior samples of every fit are in `data/results/`.
+Everything the fits read is in `data/`. `data/stereo/` holds the STEREO light curve of this star (star 8490 of our survey), the list of bad camera frames of the survey, and the eclipse times. `analysis/eclipse_times.py` measures the eclipse times again from the light curve and compares them with the stored ones. The light curve itself comes from the public level-0 images of the Heliospheric Imagers, and the photometry of the images is not part of this repository. `analysis/uv_check.py` downloads model atmospheres from STScI.
+
+The long fits (`joint_fit.py`, `lc_fit.py`, `triple_spec_run.py`) overwrite their results in `data/results/`. The order of the analysis is in `research/data-sources.md`.
 
 Build the paper with `cd paper && latexmk -pdf`.
 

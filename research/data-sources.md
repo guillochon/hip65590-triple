@@ -2,7 +2,8 @@
 
 | File | Source |
 |---|---|
-| `../stereo-data/eb/lc/8490.npz`, `../stereo-data/eb/timing_all/8490.npz` | Light curve and eclipse timings from our HI-1 survey, read from the shared folder `stereo-data` next to this repository (or from `STEREO_DATA`); made there by `eb/run_lc.py` and `eb/time_all.py`. MD5 of the files used for the paper: a700138a5997c6349153e6c456c641d4 and 5ae1a1e2e9130c7f8f7961675940d0bf |
+| `../stereo-data/eb/lc/8490.npz`, `../stereo-data/eb/timing_all/8490.npz` | Light curve and eclipse timings from our HI-1 survey, read from the shared folder `stereo-data` next to this repository (or from `STEREO_DATA`; in the public copy, `data/stereo`); made there by `eb/run_lc.py` and `eb/time_all.py`. MD5 of the files used for the paper: a700138a5997c6349153e6c456c641d4 and 5ae1a1e2e9130c7f8f7961675940d0bf |
+| `../stereo-data/eb/bad_frames.npz` | Bad camera frames of the survey, used by `eclipse_times.py` |
 | `data/gaia/*` | Gaia DR4 datalink, source 3631954882439471104, downloaded 2026-12-20 and 2026-12-21 (epoch astrometry, epoch photometry, RVS epoch parameters and spectra, GSP-Phot) |
 | `data/tess/*.fits` | QLP light curves of TIC 115016915, sectors 46 and 91, from MAST |
 | `data/results/` | Output of `analysis/` |
@@ -11,7 +12,7 @@ Catalog values quoted in the paper, from `gaiadr4.gaia_source`: parallax 4.444 +
 
 ## Order of the analysis
 
-`rv_third.py` (also with arguments 25 and 60), `joint_fit.py` (variants through the environment variables in its docstring), `lc_fit.py`, `derived.py`, `triple_spec_run.py` (data, sim, scan, spectra, mass), `beta_route.py`, `asymmetry.py`, `rv_phase.py`, `archival_time.py`, `make_tables.py`, then the figure scripts.
+`eclipse_times.py`, `rv_third.py` (also with arguments 25 and 60), `joint_fit.py` (variants through the environment variables in its docstring), `lc_fit.py`, `derived.py`, `triple_spec_run.py` (data, sim, scan, spectra, mass), `beta_route.py`, `asymmetry.py`, `rv_phase.py`, `archival_time.py`, `make_tables.py`, then the figure scripts.
 
 ## Open points
 

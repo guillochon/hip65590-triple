@@ -9,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA, RES = ROOT/"data", ROOT/"data"/"results"
-STEREO = Path(os.environ.get("STEREO_DATA", ROOT.parent/"stereo-data"))/"eb"   # shared STEREO measurements; star 8490 is HIP 65590
+STEREO = DATA/"stereo" if (DATA/"stereo").exists() else Path(os.environ.get("STEREO_DATA", ROOT.parent/"stereo-data"))/"eb"   # the public copy has data/stereo; star 8490 is HIP 65590
 P_IN, T0 = 0.4922406554605604, 2454349.7392819296   # reference ephemeris of the STEREO timings
 C_AU = 173.144632674                                  # speed of light, au/d
 KMS = 149597870.7/86400                               # 1 au/d in km/s

@@ -62,3 +62,8 @@ include = [
     "pyproject.toml",
     "uv.lock",
 ]
+# Files from outside the repository, copied into the snapshot (destination = source, relative to the repository root).
+[public.extra]
+"data/stereo/lc/8490.npz" = "../stereo-data/eb/lc/8490.npz"
+"data/stereo/timing_all/8490.npz" = "../stereo-data/eb/timing_all/8490.npz"
+"data/stereo/bad_frames.npz" = "../stereo-data/eb/bad_frames.npz"

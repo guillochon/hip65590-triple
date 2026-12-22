@@ -1,21 +1,17 @@
 """Test of synth_lte.py on two late A stars: published equivalent widths of Fossati et al. (2011) turned into abundances with our atmospheres,
-against the abundances of that paper. The table is read from research/2011MNRAS.417..495F. -> data/results/synth_test.json"""
+against the abundances of that paper. The lines are in data/lines/fossati2011.csv. -> data/results/synth_test.json"""
 import json
-import re
 
 import numpy as np
+import pandas as pd
 import synth_lte as sy
 from common import RES, ROOT
 from joblib import Parallel, delayed
 from scipy.special import wofz
 
-L = (ROOT/"research/2011MNRAS.417..495F/fulltext.tex").read_text(encoding="utf-8").splitlines(); i0 = max(i for i, s in enumerate(L) if s.startswith("Ca\\,{\\sc i} &")); Z = dict(Ca=20, Fe=26, Si=14, S=16, Ti=22, Cr=24, Ni=28, Mg=12)
-ST = dict(HD37594=(7150, 4.2, 2.6, 0), HD32115=(7250, 4.2, 2.5, 2)); tab, cur = [], None
-for s in L[i0:]:
-    if m := re.match(r"\s*([A-Z][a-z]?)\\,\{\\sc (i+)\}", s): cur = (Z.get(m[1]), len(m[2]) - 1); continue
-    c = [q.strip() for q in s.replace("\\\\", "").split("&")]
-    if cur and cur[0] and len(c) >= 7 and re.match(r"^\d{4}\.\d+$", c[0]): tab.append((cur, float(c[0]), float(c[1]), float(re.match(r"-?[\d.]+", c[2])[0]), c[3:7]))
-print(len(tab), "lines", min(t[1] for t in tab), max(t[1] for t in tab)); out = {}
+Z = dict(Ca=20, Fe=26, Si=14, S=16, Ti=22, Cr=24, Ni=28, Mg=12)
+ST = dict(HD37594=(7150, 4.2, 2.6), HD32115=(7250, 4.2, 2.5)); L = pd.read_csv(ROOT/"data/lines/fossati2011.csv", comment="#")
+out = {}
 
 
 def curve(atm, z, ion, lam, ex, gf, vt, ab):
@@ -34,11 +30,10 @@ def curve(atm, z, ion, lam, ex, gf, vt, ab):
 
 def offsets(n, opr):
     """Ours minus published abundance of every usable line, by element and ion."""
-    T, g, vt, c = ST[n]; atm = sy.atmosphere(T, g, opr=opr); D = {}
-    for (z, ion), lam, ex, gf, v in tab:
-        w = re.findall(r"[\d.]+", v[c]); a = re.findall(r"-[\d.]+", v[c + 1])
-        if not w or not a or not 5 < float(w[0]) < 110: continue
-        g_ = float(a[0]) + np.array([-.8, -.5, -.25, 0, .25, .5, .8]); D.setdefault((z, ion), []).append((np.interp(float(w[0]), curve(atm, z, ion, lam, ex, gf, vt, g_), g_) - float(a[0]), float(a[0])))
+    T, g, vt = ST[n]; atm = sy.atmosphere(T, g, opr=opr); D = {}
+    for q in L.dropna(subset=f"ew_{n}").itertuples():
+        w, a = getattr(q, f"ew_{n}"), getattr(q, f"abundance_{n}"); g_ = a + np.array([-.8, -.5, -.25, 0, .25, .5, .8])
+        D.setdefault((q.z, q.ion), []).append((np.interp(w, curve(atm, q.z, q.ion, q.wavelength_A, q.excitation_eV, q.log_gf, vt, g_), g_) - a, a))
     return {k: np.array(q) for k, q in sorted(D.items())}
 
 
